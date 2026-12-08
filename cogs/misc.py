@@ -1,6 +1,7 @@
 import discord
 from discord.ext import commands
 from discord import app_commands
+import base64
 
 from common import handleCommandAccess, readTextFile, poweruserid
 
@@ -136,6 +137,24 @@ class miscCog(commands.Cog):
             await interaction.edit_original_response(content=f"{ip}")
         else:
             await interaction.edit_original_response(content=f"{ip}\n-# This is a randomly generated IPv4 address made by generating 4 random numbers between 0 and 255. Do not use this IP for any practical or malicious purposes.")
+
+    @app_commands.command(name="etanbot-base64", description="Encode or decode a string to/from base64!")
+    @app_commands.describe(string="The string to encode or decode.", decode="Whether to decode the string instead of encoding it. (defaults to false)", viewprivate="Whether to view the result privately or not. (defaults to public)")
+    async def base64(self, interaction: discord.Interaction, string: str, decode: bool = False, viewprivate: bool = False):
+        if not await handleCommandAccess(interaction, interaction.user.id):
+            return
+        await interaction.response.defer(ephemeral=viewprivate)
+        if decode:
+            try:
+                decoded_bytes = base64.b64decode(string)
+                decoded_string = decoded_bytes.decode('utf-8')
+                await interaction.edit_original_response(content=f"Decoded string: `{decoded_string}`")
+            except Exception as e:
+                await interaction.edit_original_response(content=f"Error decoding string: {e}")
+        else:
+            encoded_bytes = base64.b64encode(string.encode('utf-8'))
+            encoded_string = encoded_bytes.decode('utf-8')
+            await interaction.edit_original_response(content=f"Encoded string: `{encoded_string}`")
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(miscCog(bot))
