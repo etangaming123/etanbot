@@ -302,24 +302,6 @@ class rngCog(commands.Cog):
         else:
             await interaction.edit_original_response(content=f"`{scan}` is {abs(randomnumber)}% **gem**!")
 
-    @app_commands.command(name="paro", description="paro")
-    @app_commands.describe(detailed="Whether to return detailed RNG results (defaults to false).")
-    async def paro(self, interaction: discord.Interaction, detailed: bool = False):
-        if not await handleCommandAccess(interaction, interaction.user.id, "paro"):
-            return
-        await interaction.response.defer()
-        setCooldown(interaction.user.id, "paro", 22941904104)
-        await interaction.edit_original_response(content="I refuse.")
-
-    @app_commands.command(name="testify", description="[ Proceeding will make a decision that you can not reverse. ]")
-    @app_commands.describe(detailed="Whether to return detailed RNG results (defaults to false).")
-    async def testify(self, interaction: discord.Interaction, detailed: bool = False):
-        if not await handleCommandAccess(interaction, interaction.user.id, "testify"):
-            return
-        await interaction.response.defer()
-        setCooldown(interaction.user.id, "testify", 22941904104)
-        await interaction.edit_original_response(content="I refuse.")
-
     @app_commands.command(name="etanbot-predict", description="[event] will happen [unspecified date/time]")
     @app_commands.describe(event="The event you want to predict.")
     async def predict(self, interaction: discord.Interaction, event: str):
