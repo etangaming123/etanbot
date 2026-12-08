@@ -68,8 +68,8 @@ async def updateStatus(newstatus):
 pickedstatus = None
 OhNoesWereOutOfDateButItsOkayBecauseWePrintedTheWarningAlready = False # i love weird variable names <3
 
-@tasks.loop(minutes=10)
-async def DoThisEveryTenMinutes():
+@tasks.loop(minutes=60)
+async def DoThisEveryTenMinutes(): # now 60 mins to avoid rate limiting sorry git hub 
     global pickedstatus
     global OhNoesWereOutOfDateButItsOkayBecauseWePrintedTheWarningAlready
 
