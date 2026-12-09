@@ -120,24 +120,28 @@ class KokoLinking(commands.Cog):
         if thingo == "ERROR_NET":
             await interaction.edit_original_response(content=f"An error occurred while sending request. Please try again later. (if issue persists, check the card balance manually, and if it does work, please join our [support server](<{supportserver}>) or [report a bug](<{repositoryurl}/issues>).)")
             return
+        totalbalance = 0
+        for line in thingo.splitlines():
+            if line.startswith("Cash Balance:"):
+                balance_str = line.split(":", 1)[1].strip().replace(",", "")
+                try:
+                    balance = float(balance_str[2:])
+                    totalbalance += balance
+                except ValueError:
+                    pass
+            elif line.startswith("Cash Bonus:"):
+                balance_str = line.split(":", 1)[1].strip().replace(",", "")
+                try:
+                    balance = float(balance_str[2:])
+                    totalbalance += balance
+                except ValueError:
+                    pass
+        thingo += f"\nTotal Balance: ${totalbalance:.2f}"
         if creditcost is not None:
-            totalbalance = 0
-            for line in thingo.splitlines():
-                if line.startswith("Cash Balance:"):
-                    balance_str = line.split(":", 1)[1].strip().replace(",", "")
-                    try:
-                        balance = float(balance_str[2:])
-                        totalbalance += balance
-                    except ValueError:
-                        pass
-                elif line.startswith("Cash Bonus:"):
-                    balance_str = line.split(":", 1)[1].strip().replace(",", "")
-                    try:
-                        balance = float(balance_str[2:])
-                        totalbalance += balance
-                    except ValueError:
-                        pass
-            thingo += f"\nYou have approximately {totalbalance / creditcost:.2f} credits, if a credit is worth ${creditcost:.2f}." if creditcost > 0 else "\nInvalid credit cost provided, cannot calculate credits."
+            if creditcost > 0:
+                thingo += f"\nYou have approximately {totalbalance / creditcost:.2f} credits, if a credit is worth ${creditcost:.2f}."
+            else:
+                thingo += "\nInvalid credit cost provided, cannot calculate credits."
         await interaction.edit_original_response(content=thingo)
 
     @app_commands.command(name="etanbot-koko-unlink-card", description="Unlink your koko amusement card from your discord account.", extras={"ephemeral": True})
