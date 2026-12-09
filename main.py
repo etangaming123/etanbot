@@ -30,6 +30,8 @@ def getLatestCommitHash(branch=None):
             data = response.json()
             return data['sha'][:7] # Return the first 7 characters of the commit hash
         else:
+            if response.status_code == 429:
+                return "ratelimited"
             print(f"Error fetching latest commit: Received status code {response.status_code}")
             return "unknown"
     except Exception as e:
@@ -67,14 +69,23 @@ async def updateStatus(newstatus):
 
 pickedstatus = None
 OhNoesWereOutOfDateButItsOkayBecauseWePrintedTheWarningAlready = False # i love weird variable names <3
+skipnextupdate = False # incase rate limit
 
 @tasks.loop(minutes=60)
 async def DoThisEveryTenMinutes(): # now 60 mins to avoid rate limiting sorry git hub 
     global pickedstatus
     global OhNoesWereOutOfDateButItsOkayBecauseWePrintedTheWarningAlready
+    global skipnextupdate
+
+    if skipnextupdate:
+        skipnextupdate = False
+        return
 
     if checkforupdates:
         latesthash = getLatestCommitHash()
+        if latesthash == "ratelimited":
+            skipnextupdate = True
+            return
         if latesthash != currentcommithash and not OhNoesWereOutOfDateButItsOkayBecauseWePrintedTheWarningAlready:
             branchnote = f" [tracking branch: {currentbranch}, not main]" if currentbranch != "main" else ""
             print(f"etan bot has updated!{branchnote} Current commit: {currentcommithash}, latest commit: {latesthash}. You should git pull and restart the bot if not running a modded instance!")
